@@ -1,0 +1,38 @@
+# Docker Compose for Perplexica (Simplified for Demo)
+# Based on: https://github.com/ItzCrazyKns/Perplexica/blob/master/docker-compose.yaml
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    ports:
+      - 4000:8080
+    networks:
+      - perplexica-network
+    restart: unless-stopped
+
+  perplexica:
+    image: itzcrazykns1337/perplexica:latest
+    container_name: perplexica
+    depends_on:
+      - searxng
+    ports:
+      - 3000:3000
+    volumes:
+      - perplexica-data:/home/perplexica/data
+    environment:
+      - SEARXNG_API_URL=http://searxng:8080
+      # You can add OPENAI or OLLAMA keys here if you want Perplexica to use them directly
+      # - OPENAI=sk-...
+    networks:
+      - perplexica-network
+    restart: unless-stopped
+
+networks:
+  perplexica-network:
+    driver: bridge
+
+volumes:
+  perplexica-data:
+    driver: local
